@@ -24,3 +24,4 @@ admin/build/
 .DS_Store
 #Logs
 *.log
+!docs/architecture.png
