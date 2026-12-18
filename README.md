@@ -1,120 +1,41 @@
 # No_Cheat
 
-No_Cheat is a smart exam monitoring system that watches over online exams and flags suspicious behavior — automatically.
+Remote online examination proctoring system that monitors candidate's webcam feed and detects suspicious behavior making cheating difficult to pull off during online exams.
 
-It uses a webcam to check things like whether the candidate is looking away from the screen, if someone else has entered the frame, if the candidate has left the camera view, or if a phone or book is visible. The goal is simple: make remote exams fairer and harder to cheat in.
+## Behavior Detection
 
-## What It Does
+- No face detected
+- Multiple people in the frame
+- Gazing away from the monitor
+- Phone/books, trained on our recorded videos
 
-- Watches the webcam feed in real time during an exam
-- Notices if the candidate keeps looking away from the screen
-- Detects if more than one person shows up on camera
-- Flags it if the candidate isn't visible at all
-- Spots phones or books using a model trained on our own data
-- Keeps a timestamped record of anything suspicious
-- Shows everything on a simple dashboard for exam admins to review
+All detections are accompanied with timestamp and a screenshot for later review by admins.
 
-## Built With
+## System architecture
 
-**Backend**
-- Java + Spring Boot
+![No_Cheat architecture](docs/architecture.png)
 
-**AI / Vision**
-- Python
-- OpenCV
-- MediaPipe
-- YOLOv8
-- ONNX Runtime
+Candidate portal requests a token from the stream service and sends events to it through webcams. The python service does face detection, gaze estimation and phone/book detection and saves event snapshots. Events flagged as suspicious are posted by it to Spring Boot backend for further storage and review by admins. Scoring, liveness and identity checks are performed in the same service, while a metric script evaluates detection performance.
 
-**Database**
-- MySQL / PostgreSQL
+## Made using
 
-**Communication**
-- REST APIs
+Python, OpenCV, MediaPipe, YOLOv8, ONNX Runtime · Java, Spring Boot · MySQL/PostgreSQL · REST APIs
 
-## How It Works
+## To run
 
-```
-Webcam feed
-     ↓
-Python detection service checks for:
-  • is a face visible?
-  • how many faces?
-  • which way are they looking?
-  • any phone/book in view?
-     ↓
-Violations get flagged and logged
-     ↓
-Sent to the Spring Boot backend
-     ↓
-Shown on the admin dashboard
-```
-
-## Breaking Down the Detection
-
-**No face detected**
-Picks up on the candidate stepping away or blocking the camera.
-
-**Multiple faces**
-Notices if someone else joins the candidate on camera.
-
-**Looking away**
-Tracks head position to tell if the candidate keeps glancing off-screen.
-
-**Phones / books**
-A model trained on our own recorded footage — not just an off-the-shelf detector.
-
-**Logging**
-Every flagged moment gets a timestamp so it can be reviewed later.
-
-## Folder Layout
-
-```
-No_Cheat/
-├── backend/              Spring Boot app
-├── detection_service/    Python service that does the actual detection
-│   ├── app.py
-│   ├── face_detector.py
-│   ├── gaze_estimator.py
-│   └── object_detector.py
-├── training/              Scripts used to train the models
-│   ├── data_collection.py
-│   ├── train_gaze_model.py
-│   ├── train_face_model.py
-│   └── train_object_model.py
-├── dataset/                Our own recorded and labeled data
-│   ├── gaze/
-│   ├── face_count/
-│   └── objects/
-└── README.md
-```
-
-## Running It
-
-**Detection service**
 ```bash
+# detection service
 cd detection_service
 pip install -r requirements.txt
 python app.py
-```
 
-**Backend**
-```bash
+# backend
 cd backend
 ./mvnw spring-boot:run
 ```
 
-## Where It's At
+## Project status
 
-🚧 Still a work in progress.
+Under development. Next steps: browser tab switching detection, background audio detection, cloud deployment.
 
-Thinking about adding next:
-- Identity check via face recognition
-- Picking up on odd background audio
-- Keeping an eye on browser tab switching
-- A scoring system instead of flat flags
-- Getting it running on the cloud
-
-## Made By
-
-Sudiksha Srivastav
+Developed by Sudiksha Srivastav
